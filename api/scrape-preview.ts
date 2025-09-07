@@ -35,6 +35,25 @@ export default async function handler(req, res) {
 
         const text = $('article').first().find('section[name="articleBody"]').text();
 
+        let cleanedText = text.trim().replace(/\s+/g, ' ').replace(/ +/g, ' '); // Remove extra spaces
+        cleanedText = cleanedText.replace(/&lt;style&gt;[\s\S]*?&lt;\/style&gt;/, ''); // Remove style tags
+        cleanedText = cleanedText.replace(/&lt;script&gt;[\s\S]*?&lt;\/script&gt;/, ''); // Remove script tags
+        cleanedText = cleanedText.replace(/&lt;noscript&gt;[\s\S]*?&lt;\/noscript&gt;/, ''); // Remove noscript tags
+        cleanedText = cleanedText.replace(/&lt;iframe&gt;[\s\S]*?&lt;\/iframe&gt;/, ''); // Remove iframe tags
+        cleanedText = cleanedText.replace(/&lt;svg&gt;[\s\S]*?&lt;\/svg&gt;/, ''); // Remove svg tags
+        cleanedText = cleanedText.replace(/&lt;video&gt;[\s\S]*?&lt;\/video&gt;/, ''); // Remove video tags
+        cleanedText = cleanedText.replace(/&lt;audio&gt;[\s\S]*?&lt;\/audio&gt;/, ''); // Remove audio tags
+        cleanedText = cleanedText.replace(/&lt;canvas&gt;[\s\S]*?&lt;\/canvas&gt;/, ''); // Remove canvas tags    
+        cleanedText = cleanedText.replace(/&lt;picture&gt;[\s\S]*?&lt;\/picture&gt;/, ''); // Remove picture tags
+        cleanedText = cleanedText.replace(/&lt;embed&gt;[\s\S]*?&lt;\/embed&gt;/, ''); // Remove embed tags
+        cleanedText = cleanedText.replace(/&lt;object&gt;[\s\S]*?&lt;\/object&gt;/, ''); // Remove object tags
+        cleanedText = cleanedText.replace(/&lt;source&gt;[\s\S]*?&lt;\/source&gt;/, ''); // Remove source tags
+        // Remove css entities
+        cleanedText = cleanedText.replace(/\.css-[a-zA-Z0-9]+{[^}]*}/g, '');
+
+        // Remove js entities
+        cleanedText = cleanedText.replace(/window\.registerInteractive && window\.registerInteractive\("\d{13,}"\);.*$/s, '');
+
         // Respond with preview text
         return res.status(200).json({ preview: text });
     } catch (error) {

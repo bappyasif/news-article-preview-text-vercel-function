@@ -45,7 +45,42 @@ export default async function handler(req, res) {
         const text = $.text();
 
         // Remove excess whitespace and trim the text
-        const cleanedText = text.trim().replace(/\s+/g, ' ');
+        let cleanedText = text.trim().replace(/\s+/g, ' ').replace(/ +/g, ' ');
+        cleanedText = cleanedText.trim().replace(/^\s+|\s+$/gm, '').replace(/\n\s*\n/g, '\n');
+
+        // Remove any remaining HTML tags
+        cleanedText = cleanedText.replace(/<[^>]+>/g, '');
+
+        // Remove any remaining HTML entities
+        cleanedText = cleanedText.replace(/&[^;]+;/g, '');
+
+        // Remove any remaining newlines
+        cleanedText = cleanedText.replace(/\n+/g, ' ');
+
+        // Remove any remaining tabs
+        cleanedText = cleanedText.replace(/\t+/g, ' ');
+
+        // Remove any remaining double spaces
+        cleanedText = cleanedText.replace(/\s+/g, ' ');
+
+        //  Remove css and js
+        cleanedText = cleanedText.replace(/<style>[\s\S]*?<\/style>/, '');
+        cleanedText = cleanedText.replace(/<script>[\s\S]*?<\/script>/, '');
+
+        // Remove css entities
+        cleanedText = cleanedText.replace(/&lt;style&gt;[\s\S]*?&lt;\/style&gt;/, '');
+        cleanedText = cleanedText.replace(/&lt;script&gt;[\s\S]*?&lt;\/script&gt;/, '');
+
+        // Remove js entitites
+        cleanedText = cleanedText.replace(/&lt;script&gt;[\s\S]*?&lt;\/script&gt;/, '');
+
+        // Remove css entities
+        cleanedText = text.replace(/\.css-[a-zA-Z0-9]+{[^}]*}/g, '');
+
+        // Remove js entities
+        cleanedText = text.replace(/window\.registerInteractive && window\.registerInteractive\("\d{13,}"\);.*$/s, '');
+
+        // console.log(cleanedText, "cleanedText");
 
         // Respond with preview text
         return res.status(200).json({ preview: cleanedText });
