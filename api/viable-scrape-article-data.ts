@@ -49,8 +49,6 @@ export default async function handler(req, res) {
         }
 
         // Take first 200 characters
-        // const previewText = article.textContent?.slice(0, 200) + "...";
-
         // trim and take ourt all html tags and advertisements
         const previewText = article.textContent?.replace(/<[^>]*>/g, '').slice(0, 200) + "...";
 
@@ -62,6 +60,10 @@ export default async function handler(req, res) {
             .replace(/at .*? ET/g, '') // remove times
             .replace(/\d+ min read/g, '') // remove read times
             .replace(/Getty Images/g, '') // remove image credits
+            .replace(/Advertisement/g, '') // remove advertisements
+            .replace(/\s+/g, ' ') // remove extra spaces
+            .replace(/^\s+|\s+$/g, '') // remove leading/trailing spaces
+            .replace(/window\.registerInteractive && window\.registerInteractive\("\d{13,}"\);.*$/s, '') // remove interactive ads
             .trim();
 
         res.status(200).json({
